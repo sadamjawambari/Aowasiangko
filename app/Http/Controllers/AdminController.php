@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class AdminController extends Controller
 {
@@ -12,7 +14,7 @@ class AdminController extends Controller
     public function loginForm()
     {
         // Jika sudah login, redirect ke dashboard
-        if (session('admin_email')) {
+        if (Auth::check()) {
             return redirect()->route('admin.dashboard');
         }
         
@@ -26,21 +28,25 @@ class AdminController extends Controller
             'password' => 'required',
         ]);
 
-        // Simulasi login - password harus "admin123"
-        if ($request->password === 'admin123') {
-            session(['admin_email' => $request->email]);
+        $credentials = $request->only('email', 'password');
+
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
             return response()->json(['success' => true]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'Password salah. Gunakan "admin123" untuk demo.'
+            'message' => 'Email atau password salah.'
         ], 401);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
-        session()->forget('admin_email');
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        
         return redirect()->route('admin.login');
     }
 
@@ -178,8 +184,8 @@ class AdminController extends Controller
             'facebook' => 'AOWASIANGKO',
             'youtube' => 'AOWASIANGKO TV',
             'twitter' => '@aowasiangko_id',
-            'email' => 'aowasiangko@gmail.com',
-            'phone' => '+62 812-3456-7890'
+            'email' => 'aowasiangko9@gmail.com',
+            'phone' => 'Ketua: +62 813-4862-820, Sekretaris: +62 813-1357-2137'
         ];
 
         return view('admin.social-media', compact('socialData'));
@@ -197,12 +203,5 @@ class AdminController extends Controller
         $logs = [];
 
         return view('admin.logs', compact('logs'));
-    }
-
-    // ── MIDDLEWARE CHECK ─────────────────────────────────────
-    
-    public function __construct()
-    {
-        // Middleware akan ditangani di routes, bukan di controller
     }
 }

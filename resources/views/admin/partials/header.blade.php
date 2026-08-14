@@ -47,13 +47,13 @@
             {{-- Admin Profile --}}
             <div class="flex items-center gap-3 pl-3 border-l border-border">
                 <div class="text-right hidden sm:block">
-                    <div class="text-sm font-medium text-foreground">Super Admin</div>
-                    <div class="text-xs text-muted-foreground font-mono">{{ session('admin_email', 'admin@aowasiangko.com') }}</div>
+                    <div class="text-sm font-medium text-foreground">{{ Auth::user()->name ?? 'Admin' }}</div>
+                    <div class="text-xs text-muted-foreground font-mono">{{ Auth::user()->email ?? 'admin@aowasiangko.id' }}</div>
                 </div>
                 
                 <div class="relative">
                     <button class="w-8 h-8 bg-primary rounded-xl flex items-center justify-center text-white font-semibold text-sm hover:bg-primary/90 transition-colors">
-                        {{ strtoupper(substr(session('admin_email', 'A'), 0, 1)) }}
+                        {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                     </button>
                 </div>
                 

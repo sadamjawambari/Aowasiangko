@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
@@ -20,8 +21,8 @@ class AdminMiddleware
             return $next($request);
         }
         
-        // Check if admin is logged in
-        if (!session('admin_email')) {
+        // Check if user is authenticated
+        if (!Auth::check()) {
             return redirect()->route('admin.login');
         }
         
